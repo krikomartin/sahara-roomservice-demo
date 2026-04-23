@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>SAHARA Las Vegas — In-Room Dining</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sahara-bg: #0a0a0a;
+      --sahara-surface: #161616;
+      --sahara-surface-2: #1f1f1f;
+      --sahara-border: #2a2a2a;
+      --sahara-text: #f5e6c8;
+      --sahara-text-2: #a89878;
+      --sahara-text-3: #6b6253;
+      --sahara-gold: #c9a96e;
+      --sahara-gold-dim: #8e7849;
+      --r-md: 8px;
+      --r-lg: 14px;
+    }
+    html, body {
+      background: #050505;
+      color: var(--sahara-text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+    .sahara-app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--sahara-bg);
+      position: relative;
+      padding-bottom: 80px;
+      box-shadow: 0 0 40px rgba(201, 169, 110, 0.05);
+    }
+    .sahara-app.large-text { font-size: 18px; }
+    .sahara-app.large-text .sahara-name { font-size: 18px !important; }
+    .sahara-app.large-text .sahara-desc { font-size: 14px !important; }
+    .sahara-app.large-text .sahara-detail-name { font-size: 26px !important; }
+    .sahara-app.large-text .sahara-detail-desc { font-size: 16px !important; }
+    .sahara-app.large-text .sahara-tab { font-size: 14px !important; }
+
+    .sahara-header {
+      background: linear-gradient(180deg, #000 0%, #1a1a1a 100%);
+      padding: 22px 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--sahara-border);
+    }
+    .sahara-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      letter-spacing: 7px;
+      font-weight: 700;
+      color: var(--sahara-text);
+    }
+    .sahara-subbrand {
+      font-size: 9px;
+      color: var(--sahara-gold);
+      letter-spacing: 2.5px;
+      margin-top: 5px;
+      font-weight: 500;
+    }
+    .sahara-room {
+      font-size: 11px;
+      color: var(--sahara-gold);
+      letter-spacing: 2px;
+      font-weight: 500;
+    }
+    .sahara-time {
+      font-size: 10px;
+      color: var(--sahara-text-3);
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+    .sahara-greeting {
+      padding: 16px 20px;
+      background: var(--sahara-surface);
+      font-size: 13px;
+      color: var(--sahara-text-2);
+      border-bottom: 1px solid var(--sahara-border);
+      line-height: 1.5;
+    }
+    .sahara-greeting strong { color: var(--sahara-text); font-weight: 500; }
+
+    .sahara-tab-bar {
+      display: flex;
+      background: var(--sahara-bg);
+      border-bottom: 1px solid var(--sahara-border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sahara-tab-bar::-webkit-scrollbar { display: none; }
+    .sahara-tab {
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--sahara-text-3);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .sahara-tab.active {
+      color: var(--sahara-text);
+      border-bottom-color: var(--sahara-gold);
+      font-weight: 500;
+    }
+
+    .sahara-controls {
+      padding: 12px 14px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      border-bottom: 1px solid var(--sahara-border);
+      background: var(--sahara-bg);
+    }
+    .sahara-filter {
+      font-size: 11px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--sahara-border);
+      background: transparent;
+      color: var(--sahara-text-2);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .sahara-filter.active {
+      background: var(--sahara-gold);
+      color: #1a1a1a;
+      border-color: var(--sahara-gold);
+      font-weight: 500;
+    }
+    .sahara-a11y-toggle, .sahara-lang {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--sahara-border);
+      background: transparent;
+      color: var(--sahara-text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sahara-lang {
+      background: var(--sahara-surface);
+      color: var(--sahara-text);
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23c9a96e' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      padding-right: 24px;
+    }
+    .sahara-lang option {
+      background: var(--sahara-surface);
+      color: var(--sahara-text);
+    }
+    .sahara-a11y-toggle { margin-left: auto; }
+    .sahara-a11y-toggle.active {
+      background: var(--sahara-gold);
+      color: #1a1a1a;
+      border-color: var(--sahara-gold);
+    }
+
+    .sahara-content { padding: 14px; }
+
+    .sahara-card {
+      display: flex;
+      gap: 14px;
+      padding: 12px;
+      background: var(--sahara-surface);
+      border: 1px solid var(--sahara-border);
+      border-radius: var(--r-lg);
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sahara-card:hover, .sahara-card:active {
+      border-color: var(--sahara-gold-dim);
+      background: var(--sahara-surface-2);
+    }
+    .sahara-thumb {
+      width: 92px;
+      height: 92px;
+      border-radius: var(--r-md);
+      flex-shrink: 0;
+      background-size: cover;
+      background-position: center;
+      background-color: #2a2a2a;
+    }
+    .sahara-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .sahara-name {
+      font-size: 15px;
+      font-weight: 500;
+      margin: 0 0 4px;
+      color: var(--sahara-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sahara-desc {
+      font-size: 12px;
+      color: var(--sahara-text-2);
+      margin: 0 0 8px;
+      line-height: 1.5;
+    }
+    .sahara-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sahara-price {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--sahara-gold);
+      font-family: 'Playfair Display', serif;
+    }
+    .sahara-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+    .sahara-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--sahara-surface-2);
+      color: var(--sahara-text-2);
+      border: 1px solid var(--sahara-border);
+    }
+    .sahara-amenity-badge {
+      display: inline-block;
+      font-size: 9px;
+      padding: 2px 7px;
+      background: var(--sahara-gold);
+      color: #1a1a1a;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .sahara-cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(180deg, #000 0%, #1a1a1a 100%);
+      color: var(--sahara-text);
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      border-top: 1px solid var(--sahara-gold-dim);
+      z-index: 10;
+    }
+    .sahara-cart-count { font-size: 13px; color: var(--sahara-text-2); }
+    .sahara-cart-total {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--sahara-gold);
+      font-family: 'Playfair Display', serif;
+    }
+
+    .sahara-detail { padding: 0 0 18px; }
+    .sahara-detail-hero {
+      width: 100%;
+      height: 240px;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      background-color: #2a2a2a;
+    }
+    .sahara-detail-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 60%, rgba(10,10,10,0.95) 100%);
+    }
+    .sahara-back {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      font-size: 13px;
+      color: var(--sahara-text);
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      border: none;
+      cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      z-index: 2;
+    }
+    .sahara-detail-body { padding: 18px 20px; }
+    .sahara-detail-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 500;
+      margin: 0 0 6px;
+      color: var(--sahara-text);
+      line-height: 1.2;
+    }
+    .sahara-detail-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--sahara-gold);
+      font-weight: 500;
+      margin: 0 0 14px;
+    }
+    .sahara-detail-desc {
+      font-size: 14px;
+      color: var(--sahara-text-2);
+      line-height: 1.6;
+      margin: 0 0 18px;
+    }
+
+    .sahara-section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--sahara-text-3);
+      margin: 24px 0 12px;
+      font-weight: 500;
+    }
+    .sahara-pair {
+      display: flex;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--sahara-border);
+      border-radius: var(--r-md);
+      margin-bottom: 8px;
+      cursor: pointer;
+      align-items: center;
+      background: var(--sahara-surface);
+    }
+    .sahara-pair:hover { border-color: var(--sahara-gold-dim); }
+    .sahara-pair-img {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--r-md);
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+    }
+    .sahara-pair-name { font-size: 13px; flex: 1; color: var(--sahara-text); }
+    .sahara-pair-price { font-size: 13px; color: var(--sahara-gold); font-family: 'Playfair Display', serif; }
+
+    .sahara-add-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--sahara-gold);
+      color: #1a1a1a;
+      border: none;
+      border-radius: var(--r-md);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 18px;
+      letter-spacing: 2px;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .sahara-add-btn:hover { background: #d9b97e; }
+    .sahara-add-btn:active { transform: scale(0.98); }
+
+    .sahara-cart-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--sahara-border);
+      font-size: 13px;
+      gap: 12px;
+    }
+    .sahara-cart-item-img {
+      width: 40px; height: 40px; border-radius: var(--r-md);
+      background-size: cover; background-position: center; flex-shrink: 0;
+    }
+    .sahara-cart-item-name { flex: 1; color: var(--sahara-text); display: flex; align-items: center; gap: 12px; }
+    .sahara-cart-item-price { color: var(--sahara-text-2); align-self: center; }
+
+    .sahara-summary { padding: 16px 0; font-size: 13px; }
+    .sahara-summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      color: var(--sahara-text-2);
+    }
+    .sahara-summary-row.total {
+      color: var(--sahara-text);
+      font-size: 17px;
+      font-weight: 500;
+      padding-top: 14px;
+      border-top: 1px solid var(--sahara-border);
+      margin-top: 8px;
+    }
+    .sahara-summary-row.total span:last-child {
+      color: var(--sahara-gold);
+      font-family: 'Playfair Display', serif;
+    }
+
+    .sahara-payment {
+      margin-top: 24px;
+      padding: 16px;
+      background: var(--sahara-surface);
+      border: 1px solid var(--sahara-gold-dim);
+      border-radius: var(--r-lg);
+    }
+    .sahara-payment-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sahara-payment-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--sahara-gold);
+      color: #1a1a1a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 600;
+      flex-shrink: 0;
+    }
+    .sahara-payment-method {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--sahara-text);
+    }
+    .sahara-payment-name {
+      font-size: 12px;
+      color: var(--sahara-text-2);
+      margin-top: 2px;
+    }
+    .sahara-payment-note {
+      font-size: 11px;
+      color: var(--sahara-text-3);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--sahara-border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sahara-tip-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--sahara-border);
+    }
+    .sahara-tip-label {
+      font-size: 11px;
+      color: var(--sahara-text-2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .sahara-tip-options {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sahara-tip-btn {
+      flex: 1;
+      min-width: 60px;
+      padding: 10px 8px;
+      background: var(--sahara-bg);
+      border: 1px solid var(--sahara-border);
+      border-radius: var(--r-md);
+      color: var(--sahara-text-2);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .sahara-tip-btn:hover { border-color: var(--sahara-gold-dim); }
+    .sahara-tip-btn.active {
+      background: var(--sahara-gold);
+      color: #1a1a1a;
+      border-color: var(--sahara-gold);
+      font-weight: 500;
+    }
+
+    .sahara-track { padding: 24px 20px; text-align: center; }
+    .sahara-track-status {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 500;
+      margin: 24px 0 6px;
+      color: var(--sahara-text);
+    }
+    .sahara-track-detail {
+      font-size: 13px;
+      color: var(--sahara-text-2);
+      margin: 0 0 24px;
+    }
+    .sahara-track-steps {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin: 32px 8px;
+      position: relative;
+    }
+    .sahara-track-line {
+      position: absolute;
+      top: 16px;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      background: var(--sahara-border);
+      z-index: 0;
+    }
+    .sahara-track-line-fill {
+      position: absolute;
+      top: 16px;
+      left: 24px;
+      height: 2px;
+      background: var(--sahara-gold);
+      z-index: 0;
+      transition: width 0.6s;
+    }
+    .sahara-track-step {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+    .sahara-track-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--sahara-bg);
+      border: 2px solid var(--sahara-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .sahara-track-dot.done {
+      background: var(--sahara-gold);
+      border-color: var(--sahara-gold);
+      color: #1a1a1a;
+    }
+    .sahara-track-dot.active {
+      background: #1a1a1a;
+      border-color: var(--sahara-gold);
+      color: var(--sahara-gold);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(201, 169, 110, 0.6); }
+      50% { box-shadow: 0 0 0 8px rgba(201, 169, 110, 0); }
+    }
+    .sahara-track-label {
+      font-size: 10px;
+      color: var(--sahara-text-3);
+      text-align: center;
+      max-width: 70px;
+      line-height: 1.3;
+    }
+    .sahara-track-eta {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      color: var(--sahara-gold);
+      margin-top: 16px;
+    }
+
+    .sahara-toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--sahara-gold);
+      color: #1a1a1a;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .sahara-toast.show { opacity: 1; }
+
+    .sahara-empty {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--sahara-text-3);
+      font-size: 13px;
+    }
+    .sahara-order-id {
+      font-size: 10px;
+      color: var(--sahara-text-3);
+      letter-spacing: 2px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sahara-app" id="sahara-app">
+    <header class="sahara-header">
+      <div>
+        <div class="sahara-brand">SAHARA</div>
+        <div class="sahara-subbrand">IN-ROOM DINING</div>
+      </div>
+      <div style="text-align: right;">
+        <div class="sahara-room">ROOM 2847</div>
+        <div class="sahara-time" id="sahara-time">11:24 PM</div>
+      </div>
+    </header>
+    <div class="sahara-greeting" id="sahara-greeting"></div>
+    <div id="sahara-view"></div>
+    <div class="sahara-cart-bar" id="sahara-cart-bar" style="display:none;">
+      <span class="sahara-cart-count" id="sahara-cart-count">0 items</span>
+      <span class="sahara-cart-total" id="sahara-cart-total">$0.00</span>
+    </div>
+    <div class="sahara-toast" id="sahara-toast"></div>
+  </div>
+
+  <script>
+  (function() {
+    const T = {
+      en: { greeting: 'Good evening, <strong>Mr. Meruelo</strong>. The kitchen is open until 2 AM.', breakfast: 'Breakfast', mains: 'Mains', amenities: 'Amenities', drinks: 'Drinks', desserts: 'Desserts', all: 'All', vegan: 'Vegan', gf: 'Gluten-free', halal: 'Halal', addCart: 'ADD TO ORDER', pairs: 'PAIRS WELL WITH', subtotal: 'Subtotal', service: 'Service fee (18%)', delivery: 'Delivery', tax: 'Tax (8.38%)', tip: 'Gratuity', total: 'Total', placeOrder: 'PLACE ORDER', confirmCharge: 'CONFIRM & CHARGE TO ROOM', empty: 'Your order is empty. Browse the menu to begin.', backMenu: '← Back to menu', items: 'items', tracking: { received: 'Order received', preparing: 'Chef preparing', enroute: 'On the way', delivered: 'Delivered' }, eta: 'min away', enjoy: 'Enjoy your meal', payment: 'PAYMENT', chargeRoom: 'Charge to Room 2847', chargeName: 'Mr. Alex Meruelo · Verified guest', chargeNote: 'Settles to your folio at checkout', secured: 'Secured by Sahara folio · No card required', addTip: 'Add gratuity', custom: 'Custom', noTip: 'No tip' },
+      es: { greeting: 'Buenas noches, <strong>Sr. Meruelo</strong>. La cocina está abierta hasta las 2 AM.', breakfast: 'Desayuno', mains: 'Platos', amenities: 'Amenidades', drinks: 'Bebidas', desserts: 'Postres', all: 'Todo', vegan: 'Vegano', gf: 'Sin gluten', halal: 'Halal', addCart: 'AGREGAR AL PEDIDO', pairs: 'COMBINA BIEN CON', subtotal: 'Subtotal', service: 'Servicio (18%)', delivery: 'Entrega', tax: 'Impuesto (8.38%)', tip: 'Propina', total: 'Total', placeOrder: 'HACER PEDIDO', confirmCharge: 'CONFIRMAR Y CARGAR A HABITACIÓN', empty: 'Su pedido está vacío. Explore el menú para comenzar.', backMenu: '← Volver al menú', items: 'artículos', tracking: { received: 'Pedido recibido', preparing: 'Chef preparando', enroute: 'En camino', delivered: 'Entregado' }, eta: 'min', enjoy: 'Buen provecho', payment: 'PAGO', chargeRoom: 'Cargar a Habitación 2847', chargeName: 'Sr. Alex Meruelo · Huésped verificado', chargeNote: 'Se liquida en su folio al hacer el check-out', secured: 'Asegurado por el folio Sahara · Sin tarjeta', addTip: 'Agregar propina', custom: 'Personalizado', noTip: 'Sin propina' },
+      zh: { greeting: '<strong>梅鲁埃洛先生</strong>，晚上好。厨房营业至凌晨 2 点。', breakfast: '早餐', mains: '主菜', amenities: '礼品', drinks: '饮品', desserts: '甜点', all: '全部', vegan: '纯素', gf: '无麸质', halal: '清真', addCart: '加入订单', pairs: '推荐搭配', subtotal: '小计', service: '服务费 (18%)', delivery: '送餐', tax: '税 (8.38%)', tip: '小费', total: '总计', placeOrder: '下单', confirmCharge: '确认并记入房费', empty: '您的订单为空。请浏览菜单。', backMenu: '← 返回菜单', items: '项', tracking: { received: '订单已接收', preparing: '厨师准备中', enroute: '配送中', delivered: '已送达' }, eta: '分钟', enjoy: '请慢用', payment: '付款方式', chargeRoom: '记入 2847 房费', chargeName: '梅鲁埃洛先生 · 已验证宾客', chargeNote: '退房时一并结算', secured: '由撒哈拉酒店账户担保 · 无需信用卡', addTip: '添加小费', custom: '自定义', noTip: '不添加' }
+    };
+
+    const IMG = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w||400}&q=80`;
+
+    const MENU = [
+      { id: 'b1', cat: 'breakfast', name: { en: 'Sahara Sunrise Skillet', es: 'Sartén Amanecer', zh: '撒哈拉日出煎锅' }, desc: { en: 'Three eggs, applewood bacon, breakfast potatoes, sourdough toast', es: 'Tres huevos, tocino, papas, tostada', zh: '三个鸡蛋、培根、土豆、酸面包' }, price: 24, img: '1533089860892-a7c6f0a88666', tags: ['gf'], pairs: ['d1', 'd2'] },
+      { id: 'b2', cat: 'breakfast', name: { en: 'Avocado Toast', es: 'Tostada de Aguacate', zh: '牛油果吐司' }, desc: { en: 'Multigrain, smashed avocado, radish, chili oil, lime', es: 'Multigrano, aguacate, rábano, aceite de chile', zh: '多谷物面包、牛油果、辣椒油' }, price: 18, img: '1588137378633-dea1336ce1e2', tags: ['vegan'], pairs: ['d3'] },
+      { id: 'b3', cat: 'breakfast', name: { en: 'Steel-Cut Oats', es: 'Avena', zh: '燕麦粥' }, desc: { en: 'Berries, toasted almonds, brown sugar, steamed milk', es: 'Bayas, almendras, azúcar moreno', zh: '浆果、杏仁、红糖' }, price: 14, img: '1517673400267-0251440c45dc', tags: ['vegan', 'halal'], pairs: ['d3'] },
+      { id: 'm1', cat: 'mains', name: { en: 'Wagyu Burger', es: 'Hamburguesa Wagyu', zh: '和牛汉堡' }, desc: { en: 'Truffle aioli, aged cheddar, brioche, pommes frites', es: 'Aioli de trufa, cheddar, brioche, papas', zh: '松露蛋黄酱、陈年切达干酪、布里奥' }, price: 32, img: '1568901346375-23c9450c58cd', tags: ['halal'], pairs: ['d4', 'des1'] },
+      { id: 'm2', cat: 'mains', name: { en: 'Filet Mignon', es: 'Filete Mignon', zh: '菲力牛排' }, desc: { en: '8oz, roasted fingerlings, asparagus, peppercorn jus', es: '8oz, papas, espárragos, salsa de pimienta', zh: '8盎司、土豆、芦笋、胡椒酱汁' }, price: 58, img: '1546964124-0cce460f38ef', tags: ['gf', 'halal'], pairs: ['d5', 'des2'] },
+      { id: 'm3', cat: 'mains', name: { en: 'Roasted Cauliflower Steak', es: 'Coliflor Asada', zh: '烤花椰菜' }, desc: { en: 'Tahini, pomegranate, pine nuts, herb oil', es: 'Tahini, granada, piñones', zh: '芝麻酱、石榴、松子' }, price: 26, img: '1607330289024-1535c6b4e1c1', tags: ['vegan', 'gf', 'halal'], pairs: ['d3'] },
+      { id: 'm4', cat: 'mains', name: { en: 'Caesar Salad', es: 'Ensalada César', zh: '凯撒沙拉' }, desc: { en: 'Romaine, parmesan, white anchovy, focaccia croutons', es: 'Lechuga, parmesano, anchoa, crutones', zh: '罗马生菜、帕马森、凤尾鱼' }, price: 18, img: '1550304943-4f24f54ddde9', tags: [], pairs: ['m1', 'd3'] },
+      { id: 'a1', cat: 'amenities', name: { en: 'Welcome to Vegas Truffles', es: 'Trufas Bienvenido a Vegas', zh: '维加斯松露巧克力' }, desc: { en: 'Seasonal assortment of housemade truffles', es: 'Surtido estacional de trufas caseras', zh: '季节性精选自制松露' }, price: 35, img: '1548741487-18d363dc4469', tags: ['halal'], pairs: ['d5'], real: true },
+      { id: 'a2', cat: 'amenities', name: { en: 'Hangover Recovery Kit', es: 'Kit Anti-Resaca', zh: '醒酒套装' }, desc: { en: 'Evian, ginger ale, Alka Seltzer, Advil, B12 shot in keepsake mini suitcase', es: 'Evian, ginger ale, Advil, B12, en mini maleta', zh: 'Evian、姜汁汽水、Advil、B12，迷你行李箱包装' }, price: 150, img: '1559757175-5700dde675bc', tags: [], pairs: ['b1'], real: true },
+      { id: 'a3', cat: 'amenities', name: { en: 'Movie Night Bundle', es: 'Paquete Noche de Cine', zh: '电影之夜套装' }, desc: { en: 'Cheddar & caramel popcorn, white chocolate popcorn, gummy dice, theater candy', es: 'Palomitas, dados de gomita, dulces de cine', zh: '焦糖玉米花、白巧克力玉米花、电影糖果' }, price: 150, img: '1578849278619-e73505e9610f', tags: ['halal'], pairs: ['d2'], real: true },
+      { id: 'a4', cat: 'amenities', name: { en: 'Charcuterie Board', es: 'Tabla de Charcutería', zh: '熟食拼盘' }, desc: { en: 'Cured meats, Marcona almonds, fig cake, honeycomb', es: 'Carnes curadas, almendras, higo, panal', zh: '腌肉、马尔科纳杏仁、无花果' }, price: 38, img: '1452195100486-9cc805987862', tags: [], pairs: ['d5'], real: true },
+      { id: 'a5', cat: 'amenities', name: { en: 'Desert Oasis Macarons', es: 'Macarons Oasis del Desierto', zh: '沙漠绿洲马卡龙' }, desc: { en: 'Assorted macarons set in a desert landscape presentation', es: 'Macarons surtidos en un paisaje desértico', zh: '精选马卡龙，沙漠景观摆盘' }, price: 25, img: '1569864358642-9d1684040f43', tags: ['halal'], pairs: ['d1'], real: true },
+      { id: 'd1', cat: 'drinks', name: { en: 'Fresh Orange Juice', es: 'Jugo de Naranja', zh: '鲜榨橙汁' }, desc: { en: 'Cold-pressed, served in a chilled carafe', es: 'Prensado en frío, en jarra', zh: '冷压，冰镇瓶装' }, price: 9, img: '1613478223719-2ab802602423', tags: ['vegan', 'gf', 'halal'], pairs: [] },
+      { id: 'd2', cat: 'drinks', name: { en: 'La Marzocco Espresso', es: 'Espresso La Marzocco', zh: '意式浓缩咖啡' }, desc: { en: 'Single origin Ethiopian, double shot', es: 'Origen único etíope, doble', zh: '埃塞俄比亚单一产地，双份' }, price: 7, img: '1510707577719-ae7c14805e3a', tags: ['vegan', 'halal'], pairs: [] },
+      { id: 'd3', cat: 'drinks', name: { en: 'Cucumber Mint Cooler', es: 'Refresco Pepino Menta', zh: '黄瓜薄荷饮' }, desc: { en: 'Sparkling water, cucumber, fresh mint, lime', es: 'Agua con gas, pepino, menta, lima', zh: '气泡水、黄瓜、薄荷、青柠' }, price: 8, img: '1556679343-c7306c1976bc', tags: ['vegan', 'gf', 'halal'], pairs: [] },
+      { id: 'd4', cat: 'drinks', name: { en: 'Local IPA', es: 'IPA Local', zh: '本地 IPA 啤酒' }, desc: { en: "Big Dog's Brewing Co., Las Vegas", es: "Big Dog's Brewing Co., Las Vegas", zh: '拉斯维加斯本地酿造' }, price: 11, img: '1535958636474-b021ee887b13', tags: [], pairs: [] },
+      { id: 'd5', cat: 'drinks', name: { en: 'Cabernet Sauvignon', es: 'Cabernet Sauvignon', zh: '赤霞珠红酒' }, desc: { en: 'Caymus Vineyards, Napa Valley, by the glass', es: 'Caymus, Napa Valley, copa', zh: 'Caymus 酒庄，纳帕谷，杯装' }, price: 22, img: '1510812431401-41d2bd2722f3', tags: [], pairs: [] },
+      { id: 'des1', cat: 'desserts', name: { en: 'Sahara Signature Cookies', es: 'Galletas Sahara', zh: '撒哈拉招牌饼干' }, desc: { en: 'Three seasonal cookies', es: 'Tres galletas de temporada', zh: '三款季节性饼干' }, price: 10, img: '1499636136210-6f4ee915583e', tags: ['halal'], pairs: ['d2'], real: true },
+      { id: 'des2', cat: 'desserts', name: { en: 'Chocolate Strawberries', es: 'Fresas de Chocolate', zh: '巧克力草莓' }, desc: { en: 'Assorted chocolate-dipped strawberries', es: 'Fresas surtidas bañadas en chocolate', zh: '精选巧克力裹草莓' }, price: 15, img: '1582058091505-f87a2e55a40f', tags: ['gf', 'halal'], pairs: ['d5'], real: true }
+    ];
+
+    const state = { lang: 'en', cat: 'breakfast', filter: null, cart: [], largeText: false, view: 'menu', tipPct: 0 };
+    let currentItem = null;
+    let trackingInterval = null;
+    const app = document.getElementById('sahara-app');
+    const view = document.getElementById('sahara-view');
+    const cartBar = document.getElementById('sahara-cart-bar');
+    const cartCount = document.getElementById('sahara-cart-count');
+    const cartTotal = document.getElementById('sahara-cart-total');
+    const greeting = document.getElementById('sahara-greeting');
+    const toast = document.getElementById('sahara-toast');
+    const timeEl = document.getElementById('sahara-time');
+
+    function t() { return T[state.lang]; }
+    function fmt(n) { return '$' + n.toFixed(2); }
+
+    function updateTime() {
+      const d = new Date();
+      let h = d.getHours();
+      const m = d.getMinutes().toString().padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      timeEl.textContent = `${h}:${m} ${ampm}`;
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function updateCartBar() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      if (count > 0 && state.view !== 'tracking' && state.view !== 'cart') {
+        cartBar.style.display = 'flex';
+        cartCount.textContent = count + ' ' + t().items;
+        cartTotal.textContent = fmt(total);
+      } else {
+        cartBar.style.display = 'none';
+      }
+    }
+
+    function renderMenu() {
+      state.view = 'menu';
+      greeting.innerHTML = t().greeting;
+      const cats = ['breakfast', 'mains', 'amenities', 'drinks', 'desserts'];
+      const filters = [
+        { id: null, label: t().all },
+        { id: 'vegan', label: t().vegan },
+        { id: 'gf', label: t().gf },
+        { id: 'halal', label: t().halal }
+      ];
+      let html = '<div class="sahara-tab-bar">';
+      cats.forEach(c => {
+        html += `<button class="sahara-tab ${state.cat === c ? 'active' : ''}" data-cat="${c}">${t()[c]}</button>`;
+      });
+      html += '</div><div class="sahara-controls">';
+      filters.forEach(f => {
+        const active = state.filter === f.id ? 'active' : '';
+        html += `<button class="sahara-filter ${active}" data-filter="${f.id === null ? '' : f.id}">${f.label}</button>`;
+      });
+      html += `<button class="sahara-a11y-toggle ${state.largeText ? 'active' : ''}" id="a11y-toggle" aria-label="Toggle larger text">A+</button>`;
+      html += `<select class="sahara-lang" id="lang-select">
+        <option value="en" ${state.lang==='en'?'selected':''}>EN</option>
+        <option value="es" ${state.lang==='es'?'selected':''}>ES</option>
+        <option value="zh" ${state.lang==='zh'?'selected':''}>中文</option>
+      </select></div><div class="sahara-content">`;
+
+      const items = MENU.filter(m => m.cat === state.cat && (!state.filter || m.tags.includes(state.filter)));
+      if (items.length === 0) {
+        html += `<div class="sahara-empty">No items match this filter.</div>`;
+      } else {
+        items.forEach(item => {
+          const tags = item.tags.map(tg => `<span class="sahara-tag">${t()[tg]||tg}</span>`).join('');
+          const realBadge = item.real ? '<span class="sahara-amenity-badge">SAHARA</span>' : '';
+          html += `<div class="sahara-card" data-item="${item.id}">
+            <div class="sahara-thumb" style="background-image:url('${IMG(item.img, 240)}');"></div>
+            <div class="sahara-info">
+              <div>
+                <div class="sahara-name">${item.name[state.lang]} ${realBadge}</div>
+                <div class="sahara-desc">${item.desc[state.lang]}</div>
+              </div>
+              <div class="sahara-row">
+                <div class="sahara-tags">${tags}</div>
+                <div class="sahara-price">${fmt(item.price)}</div>
+              </div>
+            </div>
+          </div>`;
+        });
+      }
+      html += '</div>';
+      view.innerHTML = html;
+
+      view.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { state.cat = b.dataset.cat; renderMenu(); });
+      view.querySelectorAll('[data-filter]').forEach(b => b.onclick = () => { state.filter = b.dataset.filter || null; renderMenu(); });
+      view.querySelectorAll('[data-item]').forEach(c => c.onclick = () => { const item = MENU.find(m => m.id === c.dataset.item); if (item) renderDetail(item); });
+      document.getElementById('a11y-toggle').onclick = () => { state.largeText = !state.largeText; app.classList.toggle('large-text'); renderMenu(); };
+      document.getElementById('lang-select').onchange = (e) => { state.lang = e.target.value; renderMenu(); };
+      updateCartBar();
+    }
+
+    function renderDetail(item) {
+      state.view = 'detail';
+      currentItem = item;
+      let html = `<div class="sahara-detail">
+        <div class="sahara-detail-hero" style="background-image:url('${IMG(item.img, 800)}');">
+          <button class="sahara-back" id="back-btn">${t().backMenu}</button>
+        </div>
+        <div class="sahara-detail-body">
+          <div class="sahara-detail-name">${item.name[state.lang]}</div>
+          <div class="sahara-detail-price">${fmt(item.price)}</div>
+          <div class="sahara-detail-desc">${item.desc[state.lang]}</div>`;
+
+      const pairs = (item.pairs || []).map(pid => MENU.find(m => m.id === pid)).filter(Boolean);
+      if (pairs.length) {
+        html += `<div class="sahara-section-label">${t().pairs}</div>`;
+        pairs.forEach(p => {
+          html += `<div class="sahara-pair" data-pair="${p.id}">
+            <div class="sahara-pair-img" style="background-image:url('${IMG(p.img, 120)}');"></div>
+            <div class="sahara-pair-name">${p.name[state.lang]}</div>
+            <div class="sahara-pair-price">+${fmt(p.price)}</div>
+          </div>`;
+        });
+      }
+
+      html += `<button class="sahara-add-btn" id="add-btn">${t().addCart} · ${fmt(item.price)}</button>
+        </div></div>`;
+      view.innerHTML = html;
+
+      document.getElementById('back-btn').onclick = renderMenu;
+      document.getElementById('add-btn').onclick = () => { addToCart(currentItem); showToast('✓ ' + currentItem.name[state.lang]); renderMenu(); };
+      view.querySelectorAll('[data-pair]').forEach(p => p.onclick = () => { const it = MENU.find(m => m.id === p.dataset.pair); if (it) { addToCart(it); showToast('✓ ' + it.name[state.lang]); updateCartBar(); } });
+      updateCartBar();
+    }
+
+    function renderCart() {
+      state.view = 'cart';
+      const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const service = subtotal * 0.18;
+      const delivery = subtotal > 0 ? 5 : 0;
+      const tax = subtotal * 0.0838;
+      const tip = subtotal * (state.tipPct / 100);
+      const total = subtotal + service + delivery + tax + tip;
+
+      let html = `<div class="sahara-detail" style="padding:18px 20px;">
+        <button class="sahara-back" id="back-btn" style="position:static; background: var(--sahara-surface); margin-bottom: 12px;">${t().backMenu}</button>
+        <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:500;margin:8px 0 16px;">${t().placeOrder}</div>`;
+
+      if (state.cart.length === 0) {
+        html += `<div class="sahara-empty">${t().empty}</div>`;
+      } else {
+        state.cart.forEach((item) => {
+          const menuItem = MENU.find(m => m.id === item.id);
+          html += `<div class="sahara-cart-item">
+            <div class="sahara-cart-item-name">
+              <div class="sahara-cart-item-img" style="background-image:url('${IMG(menuItem.img, 100)}');"></div>
+              <span>${item.qty}× ${item.name[state.lang]}</span>
+            </div>
+            <span class="sahara-cart-item-price">${fmt(item.price * item.qty)}</span>
+          </div>`;
+        });
+
+        const tipOptions = [
+          { pct: 0, label: t().noTip },
+          { pct: 15, label: '15%' },
+          { pct: 20, label: '20%' },
+          { pct: 25, label: '25%' }
+        ];
+
+        html += `<div class="sahara-summary">
+          <div class="sahara-summary-row"><span>${t().subtotal}</span><span>${fmt(subtotal)}</span></div>
+          <div class="sahara-summary-row"><span>${t().service}</span><span>${fmt(service)}</span></div>
+          <div class="sahara-summary-row"><span>${t().delivery}</span><span>${fmt(delivery)}</span></div>
+          <div class="sahara-summary-row"><span>${t().tax}</span><span>${fmt(tax)}</span></div>`;
+        if (tip > 0) {
+          html += `<div class="sahara-summary-row"><span>${t().tip}</span><span>${fmt(tip)}</span></div>`;
+        }
+        html += `<div class="sahara-summary-row total"><span>${t().total}</span><span>${fmt(total)}</span></div>
+        </div>
+
+        <div class="sahara-payment">
+          <div class="sahara-payment-header">
+            <div class="sahara-payment-icon">2847</div>
+            <div>
+              <div class="sahara-payment-method">${t().chargeRoom}</div>
+              <div class="sahara-payment-name">${t().chargeName}</div>
+            </div>
+          </div>
+          <div class="sahara-tip-section">
+            <div class="sahara-tip-label">${t().addTip}</div>
+            <div class="sahara-tip-options">`;
+        tipOptions.forEach(opt => {
+          const active = state.tipPct === opt.pct ? 'active' : '';
+          html += `<button class="sahara-tip-btn ${active}" data-tip="${opt.pct}">${opt.label}</button>`;
+        });
+        html += `    </div>
+          </div>
+          <div class="sahara-payment-note">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>${t().secured}</span>
+          </div>
+        </div>
+
+        <button class="sahara-add-btn" id="place-btn">${t().confirmCharge}</button>`;
+      }
+      html += `</div>`;
+      view.innerHTML = html;
+
+      document.getElementById('back-btn').onclick = renderMenu;
+      if (state.cart.length > 0) {
+        document.getElementById('place-btn').onclick = renderTracking;
+        view.querySelectorAll('[data-tip]').forEach(b => b.onclick = () => {
+          state.tipPct = parseInt(b.dataset.tip);
+          renderCart();
+        });
+      }
+      cartBar.style.display = 'none';
+    }
+
+    function renderTracking() {
+      state.view = 'tracking';
+      const steps = [
+        { key: 'received', icon: '✓' },
+        { key: 'preparing', icon: '👨‍🍳' },
+        { key: 'enroute', icon: '🛎' },
+        { key: 'delivered', icon: '✓' }
+      ];
+      let stepIdx = 0;
+      state.cart = [];
+      state.tipPct = 0;
+      cartBar.style.display = 'none';
+      const etaMins = [25, 22, 7, 0];
+
+      function draw(idx) {
+        const fillPct = (idx / (steps.length - 1)) * 100;
+        let html = `<div class="sahara-track">
+          <div class="sahara-order-id">ORDER #SLV-2847-0419</div>
+          <div class="sahara-track-status">${t().tracking[steps[idx].key]}</div>`;
+        if (idx < 3) {
+          html += `<div class="sahara-track-eta">${etaMins[idx]}</div><div class="sahara-track-detail">${t().eta}</div>`;
+        } else {
+          html += `<div class="sahara-track-detail">${t().enjoy}</div>`;
+        }
+        html += `<div class="sahara-track-steps">
+          <div class="sahara-track-line"></div>
+          <div class="sahara-track-line-fill" style="width: ${fillPct}%;"></div>`;
+        steps.forEach((s, i) => {
+          const cls = i < idx ? 'done' : (i === idx ? 'active' : '');
+          html += `<div class="sahara-track-step">
+            <div class="sahara-track-dot ${cls}">${i <= idx ? s.icon : ''}</div>
+            <div class="sahara-track-label">${t().tracking[s.key]}</div>
+          </div>`;
+        });
+        html += `</div>`;
+        if (idx === steps.length - 1) {
+          html += `<button class="sahara-add-btn" id="done-btn" style="margin-top: 32px;">NEW ORDER</button>`;
+        }
+        html += `</div>`;
+        view.innerHTML = html;
+        if (idx === steps.length - 1) {
+          document.getElementById('done-btn').onclick = renderMenu;
+        }
+      }
+      draw(0);
+      if (trackingInterval) clearInterval(trackingInterval);
+      trackingInterval = setInterval(() => {
+        stepIdx++;
+        if (stepIdx >= steps.length) { clearInterval(trackingInterval); return; }
+        if (state.view !== 'tracking') { clearInterval(trackingInterval); return; }
+        draw(stepIdx);
+      }, 3500);
+    }
+
+    function addToCart(item) {
+      const existing = state.cart.find(i => i.id === item.id);
+      if (existing) existing.qty++;
+      else state.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      updateCartBar();
+    }
+
+    cartBar.onclick = renderCart;
+    updateTime();
+    setInterval(updateTime, 30000);
+    renderMenu();
+  })();
+  </script>
+</body>
+</html>
